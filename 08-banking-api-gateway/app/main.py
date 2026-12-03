@@ -12,7 +12,7 @@ from pwdlib import PasswordHash
 
 from app.auth import authenticate_user
 from app.config import settings
-from app.schemas import AgentRequest, LoginRequest
+from app.schemas import AgentRequest, ApprovalRequest, LoginRequest
 
 
 @asynccontextmanager
@@ -179,6 +179,67 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
 
     return user
 
+@app.post("/banking/approval")
+async def forward_to_ai_coordinator(
+    payload: ApprovalRequest,
+    request: Request,
+    current_user: dict = Depends(get_current_user)
+):
+
+    print(f'current_user: {current_user}')
+    print(f'payload: {payload}')
+
+    coordinator_url = (
+        f"{settings.AI_COORDINATOR_URL}/approval"
+    )
+
+    # Prepare request for AI Coordinator
+    coordinator_payload = {
+        "user_context": {
+            "user_id": current_user["username"],
+            "email": current_user["email"],
+            "is_active": current_user["is_active"],
+            "customer_id": current_user["customer_id"]
+        },
+        "approved": payload.approved
+    }
+
+    try:
+
+        client = request.app.state.http_client
+
+        response = await client.post(
+            coordinator_url,
+            json=coordinator_payload,
+            headers={
+                "X-Internal-Service": "api-gateway"
+            }
+        )
+
+        response.raise_for_status()
+
+        return response.json()
+
+    except httpx.TimeoutException:
+
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail="AI Coordinator timed out"
+        )
+
+    except httpx.HTTPStatusError as exc:
+
+        raise HTTPException(
+            status_code=exc.response.status_code,
+            detail="AI Coordinator returned an error"
+        )
+
+    except httpx.RequestError:
+
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to connect to AI Coordinator"
+        )
 
 @app.post("/banking/chatbot")
 async def forward_to_ai_coordinator(

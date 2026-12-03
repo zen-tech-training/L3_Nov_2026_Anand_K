@@ -31,6 +31,10 @@ class ChatRequest(BaseModel):
     message: str
     user_context: dict
 
+class ApprovalRequest(BaseModel):
+    approved: bool
+    user_context: dict
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],          # or ["*"] for all origins
@@ -38,6 +42,13 @@ app.add_middleware(
     allow_methods=["*"],            # or ["GET", "POST", ...]
     allow_headers=["*"],            # or specific headers
 )
+
+@app.post("/approval")
+async def approval(request: ApprovalRequest):
+
+    print(f'/approval called - request: {request}')
+
+    return{"status": "success"}
 
 @app.post("/chatbot")
 async def chatbot(request: ChatRequest):
@@ -71,10 +82,21 @@ async def chatbot(request: ChatRequest):
     )
     print(f'/chatbot called - result: {result}')
     #print(f'result.response {result['response']}')
-    if 'response' not in result:
-        return {"response": result['messages'][-1].content, "execution_status": result.get('execution_status', "UNKNOWN")}
-    else:
+    if 'response' in result: # fallback node
         return {"response": result['response'], "execution_status": result.get('execution_status', "UNKNOWN")}
+    elif '__interrupt__' in result: # withdraw node
+        return {
+            "status": "PENDING_APPROVAL",
+            "thread_id": request.user_context["user_id"],
+            "interrupt_data": {
+                "type": result['__interrupt__'][0].value['tool'], # type=withdraw
+                "message": result['__interrupt__'][0].value['question'] #message=Shall I withdraw the amount from your account?
+            }
+        }
+    else: # all remaining nodes
+        return {"response": result['messages'][-1].content, "execution_status": result.get('execution_status', "UNKNOWN")}
     
+
+
 
 # py -m uvicorn app.main:app --reload --port 9000

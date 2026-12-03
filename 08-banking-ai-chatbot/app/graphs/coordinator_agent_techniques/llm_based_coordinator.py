@@ -30,12 +30,17 @@ def llm_based_coordinator(state):
     Available agents:
 
     1. accounts: Account details, balance enquiry.
-    2. fallback: If no matching agent found.
+    2. enquiries: Enquiry about bank working timing, holiday,bank address
+    3. transactions: Performs transactions like deposit, withdraw
+    4. fallback: If no matching agent found.
 
     User prompt:
     {user_query}
 
-    Note: if you are asked for account details then select accounts agent only.
+    Note: 
+    if you are asked for account details then select accounts agent only.
+    if you are asked for deposit or withdraw transaction then select transactions agent only.
+    If you are asked for bank working timing, holiday,bank address then select enquiries agent only.
     All other requests of users should be routed to fallback agent only.
     Select the most appropriate agent.
     """
@@ -56,6 +61,8 @@ def route_to_agent(state):
 
     routes = {
         "accounts": "accounts",
+        "enquiries": "enquiries",
+        "transactions": "transactions",
         "fallback": "fallback"
     }
 

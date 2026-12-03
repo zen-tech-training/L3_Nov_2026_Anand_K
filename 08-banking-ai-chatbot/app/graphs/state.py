@@ -14,6 +14,8 @@ class BankingState(TypedDict):
     auth_scopes: list[str]
     session_id: str
 
+    documents: list[Any]
+    
     # Workflow information
     intent: Literal[
         "ACCOUNT",

@@ -13,6 +13,10 @@ class AgentRequest(BaseModel):
 
     metadata: Optional[dict[str, Any]] = None
 
+class ApprovalRequest(BaseModel):
+    thread_id: str
+    approved: bool
+
 class LoginRequest(BaseModel):
     username: Optional[str] = None
     password: Optional[str] = None
