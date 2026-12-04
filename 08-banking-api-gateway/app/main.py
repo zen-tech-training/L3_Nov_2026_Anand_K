@@ -12,7 +12,7 @@ from pwdlib import PasswordHash
 
 from app.auth import authenticate_user
 from app.config import settings
-from app.schemas import AgentRequest, ApprovalRequest, LoginRequest
+from app.schemas import AgentRequest, LoginRequest, ApprovalRequest
 
 
 @asynccontextmanager
@@ -180,7 +180,7 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
     return user
 
 @app.post("/banking/approval")
-async def forward_to_ai_coordinator(
+async def forward_to_approval(
     payload: ApprovalRequest,
     request: Request,
     current_user: dict = Depends(get_current_user)
@@ -192,6 +192,7 @@ async def forward_to_ai_coordinator(
     coordinator_url = (
         f"{settings.AI_COORDINATOR_URL}/approval"
     )
+    print(f'coordinator_url: {coordinator_url}')
 
     # Prepare request for AI Coordinator
     coordinator_payload = {
@@ -203,11 +204,10 @@ async def forward_to_ai_coordinator(
         },
         "approved": payload.approved
     }
-
     try:
 
         client = request.app.state.http_client
-
+        print(f'coordinator_url: {coordinator_url}')
         response = await client.post(
             coordinator_url,
             json=coordinator_payload,
@@ -254,6 +254,7 @@ async def forward_to_ai_coordinator(
     coordinator_url = (
         f"{settings.AI_COORDINATOR_URL}/chatbot"
     )
+    print(f'coordinator_url: {coordinator_url}')
 
     # Prepare request for AI Coordinator
     coordinator_payload = {
@@ -265,11 +266,10 @@ async def forward_to_ai_coordinator(
         },
         "message": payload.message
     }
-
     try:
 
         client = request.app.state.http_client
-
+        print(f'coordinator_url: {coordinator_url}')
         response = await client.post(
             coordinator_url,
             json=coordinator_payload,
@@ -303,6 +303,5 @@ async def forward_to_ai_coordinator(
             detail="Unable to connect to AI Coordinator"
         )
 
-
-# How to run API Gateway?
+# How to start API Gateway?
 # py -m uvicorn app.main:app --reload --port 6001

@@ -108,7 +108,7 @@ builder.add_conditional_edges(
     }
 )
 
-for node in ["account", "transaction", "document"]:
+for node in ["account", "sql", "document"]:
     builder.add_edge(node, "supervisor")
 
 builder.add_edge("finish", END)

@@ -5,11 +5,15 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from langchain_ollama import ChatOllama
 
+#llm = ChatOllama(model="gpt-oss:120b-cloud")
 llm = ChatOllama(model="llama3.2")
 
 class RoutingDecision(BaseModel):
     agent: Literal[
         "accounts",
+        "transactions",
+        "enquiries",
+        "miscellaneous",
         "fallback"
     ] = Field(description="Agent best suited for the request")
 
@@ -30,21 +34,21 @@ def llm_based_coordinator(state):
     Available agents:
 
     1. accounts: Account details, balance enquiry.
-    2. enquiries: Enquiry about bank working timing, holiday,bank address
-    3. transactions: Performs transactions like deposit, withdraw
-    4. fallback: If no matching agent found.
+    2. transactions: Withdraw the amount, Deposit the amount, Approval of transaction
+    3. enquiries: Enquiries like bank working hours, bank holiday, bank address etc.
+    4. miscellaneous: General search queries like what is the bank rapo rate, top FD interest rate banks etc.
+    5. fallback: If no matching agent found.
 
     User prompt:
     {user_query}
 
-    Note: 
-    if you are asked for account details then select accounts agent only.
-    if you are asked for deposit or withdraw transaction then select transactions agent only.
-    If you are asked for bank working timing, holiday,bank address then select enquiries agent only.
+    Note: if you are asked for account details then select accounts agent only.
+    If you are asked for deposit or withdraw then select transactions agent only.
+    If you are asked for working hours, address or bank holiday then select enquiries agent only.
+    If you are asked for bank rapo rate, top FD interest rate banks then select miscellaneous agent only.
     All other requests of users should be routed to fallback agent only.
     Select the most appropriate agent.
     """
-    #print(f'LLM Routing prompt: {prompt}')
     decision = router_llm.invoke(prompt)
     print(f'LLM Routing decision: {decision}')
     return {
@@ -61,8 +65,9 @@ def route_to_agent(state):
 
     routes = {
         "accounts": "accounts",
-        "enquiries": "enquiries",
         "transactions": "transactions",
+        "enquiries": "enquiries",
+        "miscellaneous": "miscellaneous",
         "fallback": "fallback"
     }
 

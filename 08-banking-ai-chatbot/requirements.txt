@@ -1,8 +1,0 @@
-fastapi
-uvicorn[standard]
-httpx
-python-jose[cryptography]
-pydantic-settings
-python-dotenv
-pyjwt
-pwdlib[argon2]

@@ -13,10 +13,6 @@ class AgentRequest(BaseModel):
 
     metadata: Optional[dict[str, Any]] = None
 
-class ApprovalRequest(BaseModel):
-    thread_id: str
-    approved: bool
-
 class LoginRequest(BaseModel):
     username: Optional[str] = None
     password: Optional[str] = None
@@ -25,3 +21,7 @@ class AgentResponse(BaseModel):
     status: str
     response: Any
     conversation_id: Optional[str] = None
+
+class ApprovalRequest(BaseModel):
+    thread_id: str
+    approved: bool

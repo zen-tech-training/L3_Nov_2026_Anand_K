@@ -1,0 +1,17 @@
+langgraph
+langchain
+langchain-openai
+langgraph-checkpoint-postgres
+fastapi
+uvicorn
+pydantic
+redis
+asyncpg
+tenacity
+opentelemetry-api
+opentelemetry-sdk
+mcp[cli]
+langchain[mcp]>=1.4.0
+langchain-community
+fastmcp
+mcp

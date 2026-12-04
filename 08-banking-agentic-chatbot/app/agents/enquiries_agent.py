@@ -2,7 +2,7 @@
 from langchain_core.messages.tool import ToolMessage
 from langchain_core.messages import AIMessage
 from langgraph.prebuilt import ToolNode
-from app.graphs.state import BankingState
+from app.graph.state import BankingState
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import RetryPolicy
 from langchain.tools import tool
@@ -63,7 +63,7 @@ def setup_rag_pipeline():
     global retriever
     retriever = vs.as_retriever(search_type="similarity", search_kwargs={"k": 4})
 
-def build_enquires_graph(checkpointer):
+def build_enquires_graph():
     # Pre-RAG activity
     setup_rag_pipeline()
 
@@ -79,6 +79,6 @@ def build_enquires_graph(checkpointer):
     enquiry_graph_builder.add_edge("generate_answer_node", END)
 
     global enquiry_graph
-    enquiry_graph = enquiry_graph_builder.compile(checkpointer=checkpointer)
+    enquiry_graph = enquiry_graph_builder.compile()
     return enquiry_graph
 
