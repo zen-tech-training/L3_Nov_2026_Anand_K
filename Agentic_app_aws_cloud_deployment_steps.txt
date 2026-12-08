@@ -1,0 +1,10 @@
+Steps to deploy Agentic Application in AWS Cloud
+1) Make sure for every service that runs independently, you have created a new GIT repository.
+2) Every git repository at root location, you should have below files: .dockerignore, Dockerfile, buildspec.yaml
+3) Create repository inside ECR. Make sure every GIT hub repo is having separate ECR repository.
+4) Create AWS Code Build project. Run that project and make sure the docker image is created inside ECR repository.
+5) Create task definition inside ECS
+6) Create ECS Cluster.
+7) Create ECS service inside that cluster.
+8) Create pipeline using AWS CodePipeline service.
+9) Copy the public IP mentioned inside ECS service running task and use it for accessing the application remotely.
